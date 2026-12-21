@@ -1,0 +1,28 @@
+# Only project source and documentation belong in this repository.
+/*
+!/.gitignore
+!/*.py
+!/*.md
+!/*.sh
+!/requirements*.txt
+!/ui.css
+# Never add local inputs, outputs, packages or credentials.
+.env*
+*.pem
+*.key
+*.token
+__pycache__/
+.venv/
+.ui-env/
+.gradio/
+data/
+cache/
+models/
+examples/
+logs/
+outputs/
+ui_files/
+*.mp4
+*.safetensors
+*.pt
+*.pth
