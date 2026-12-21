@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 export CUDA_VISIBLE_DEVICES=""
 export GRADIO_ANALYTICS_ENABLED=False
 export NO_PROXY="localhost,127.0.0.1,${NO_PROXY:-}"
@@ -10,4 +10,4 @@ ffdir=$(.ui-env/bin/python -c 'from pathlib import Path; import ffmpeg; print(Pa
 export PATH="$ffdir:$PATH"
 ffprobe -version >/dev/null
 ffmpeg -version >/dev/null
-exec .ui-env/bin/python -u app.py "$@"
+exec .ui-env/bin/python -u -m videomind.web.app "$@"

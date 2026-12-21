@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 export CUDA_VISIBLE_DEVICES=""
 PYTHON="${VIDEOMIND_PYTHON:-python}"
 tag=${1:-$(date +%Y%m%d_%H%M%S)}
@@ -17,7 +17,7 @@ for pair in charades:test qv:val; do
     split=${pair#*:}
     name="${dataset}_${split}_$tag"
     echo "START $name $(date -Is)"
-    "$PYTHON" -u evaluate.py --dataset "$dataset" --split "$split" --run "$name" \
+    "$PYTHON" -u -m videomind evaluate --dataset "$dataset" --split "$split" --run "$name" \
         --gpus 4 5 6 7 --window 5 --topk 10 --batch-size 32 --max-side 640
 done
 echo "FINISHED $tag $(date -Is)"

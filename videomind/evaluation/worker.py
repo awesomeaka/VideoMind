@@ -1,4 +1,4 @@
-"""Isolated single-device Qwen embedding worker. Launched by evaluate.py."""
+"""Isolated single-device Qwen embedding worker. Launched by the evaluation runner."""
 import os
 os.environ["CUDA_VISIBLE_DEVICES"] = ""
 os.environ["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
@@ -11,42 +11,16 @@ import hashlib
 import json
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-import subprocess
 import sys
 from time import perf_counter as clock
 
-from eval_protocol import ROOT, DATA, dump, load_lines
-
-ALLOWED = (4, 5, 6, 7)
-
-
-def gpu_uuid(index):
-    if index not in ALLOWED:
-        raise ValueError(f"GPU {index} outside allowed set {ALLOWED}")
-    value = subprocess.check_output(["nvidia-smi", "-i", str(index),
-                                     "--query-gpu=uuid", "--format=csv,noheader"], text=True).strip()
-    if not value.startswith("GPU-") or len(value.splitlines()) != 1:
-        raise RuntimeError(f"Could not identify physical GPU {index}")
-    return value
-
-
-def bind_gpu(index):
-    """Select one physical card by UUID before torch import and fail closed on mismatch."""
-    uuid = gpu_uuid(index)
-    os.environ["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
-    os.environ["CUDA_VISIBLE_DEVICES"] = uuid
-    os.environ["HF_HUB_OFFLINE"] = "1"
-    import torch
-    if torch.cuda.device_count() != 1:
-        raise RuntimeError("Expected exactly one visible GPU")
-    props = torch.cuda.get_device_properties(0)
-    if str(props.uuid).removeprefix("GPU-").lower() != uuid[4:].lower():
-        raise RuntimeError("Unexpected physical GPU UUID")
-    return torch, dict(physical_gpu=index, uuid=uuid, name=props.name)
-
+from videomind import ROOT
+from videomind.core.device import bind_gpu
+from videomind.core.storage import dump, load_lines
+from videomind.evaluation.protocol import DATA
 
 def sample(video, cap, side):
-    from moment import frames
+    from videomind.core.moment import frames
     points, images, next_second = [], [], 0
     for t, frame, dt in frames(video):
         duration = t + dt
@@ -67,20 +41,13 @@ def sample(video, cap, side):
 
 
 def main(run, index):
-    uuid = gpu_uuid(index)
+    from videomind.core.moment import rank
     cfg = json.loads((run / "config.json").read_text())
+    torch, device = bind_gpu(index)
+    uuid = device["uuid"]
     if cfg["devices"][str(index)] != uuid:
         raise RuntimeError("Physical GPU assignment changed")
-    os.environ["CUDA_VISIBLE_DEVICES"] = uuid
-    import torch
-    from moment import rank
-    if torch.cuda.device_count() != 1:
-        raise RuntimeError("Required exactly one GPU")
-    props = torch.cuda.get_device_properties(0)
-    actual = str(props.uuid).removeprefix("GPU-")
-    if actual.lower() != uuid[4:].lower():
-        raise RuntimeError(f"Logical GPU UUID mismatch {actual} vs {uuid}")
-    print(f"physical={index} uuid={uuid} logical=0 {props.name} pid={os.getpid()}", flush=True)
+    print(f"physical={index} uuid={uuid} logical=0 {device['name']} pid={os.getpid()}", flush=True)
     model_path = ROOT / "models" / cfg["model"]
     sys.path.insert(0, str(model_path))
     from scripts.qwen3_vl_embedding import Qwen3VLEmbedder

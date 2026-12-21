@@ -4,7 +4,9 @@ import hashlib
 import json
 import math
 
-from eval_protocol import ROOT, dump, evaluate, load_lines, read_split, tiou
+from videomind import ROOT
+from videomind.core.storage import dump, load_lines
+from videomind.evaluation.protocol import evaluate, read_split, tiou
 
 
 def grid_bound(rows, predictions, window):
@@ -86,7 +88,7 @@ def report(run, save=False):
     print("  audit", audit)
 
 
-if __name__ == "__main__":
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runs", nargs="+", help="Names under outputs/eval")
     parser.add_argument("--save", action="store_true", help="Write audit.json for completed runs")
@@ -97,3 +99,7 @@ if __name__ == "__main__":
             print(f"{name}: no config yet")
             continue
         report(folder, args.save)
+
+
+if __name__ == "__main__":
+    main()

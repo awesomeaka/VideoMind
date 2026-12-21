@@ -3,11 +3,12 @@ import math
 import unittest
 from unittest.mock import patch
 
-from eval_protocol import Query, evaluate, read_split, tiou
-from eval_report import grid_bound
-from eval_worker import gpu_uuid, sample
-from evaluate import group_inputs
-from moment import rank
+from videomind.evaluation.protocol import Query, evaluate, read_split, tiou
+from videomind.evaluation.report import grid_bound
+from videomind.core.device import gpu_uuid
+from videomind.evaluation.worker import sample
+from videomind.evaluation.runner import group_inputs
+from videomind.core.moment import rank
 
 
 def pred(q, windows):
@@ -79,14 +80,14 @@ class ProtocolTest(unittest.TestCase):
                 return self
             def thumbnail(self, size):
                 self.size = size
-        with patch("moment.frames", return_value=[(i/4,Frame(),.25) for i in range(12)]):
+        with patch("videomind.core.moment.frames", return_value=[(i/4,Frame(),.25) for i in range(12)]):
             times,duration,images=sample("clip",2,640)
         self.assertEqual(times,[0,1])
         self.assertEqual(duration,2)
         self.assertEqual(len(images),2)
 
     def test_restricted_cards(self):
-        with patch("eval_worker.subprocess.check_output") as call:
+        with patch("videomind.core.device.subprocess.check_output") as call:
             for card in (-1,0,1,2,3,8):
                 with self.assertRaises(ValueError):
                     gpu_uuid(card)
@@ -97,7 +98,7 @@ class ProtocolTest(unittest.TestCase):
             read_split("qv","test")
 
     def test_dataset_counts(self):
-        from eval_protocol import ROOT
+        from videomind import ROOT
         if not all((ROOT/"data"/ds/"annotations").is_dir()
                    for ds in ("Charades-STA","QVHighlights")):
             self.skipTest("Local benchmark annotations not installed")

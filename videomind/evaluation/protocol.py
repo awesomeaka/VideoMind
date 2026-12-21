@@ -1,11 +1,10 @@
 """Dataset adapters and model-independent temporal localization metrics."""
 from dataclasses import dataclass
 from decimal import Decimal
-from pathlib import Path
 import json
 import math
 
-ROOT = Path(__file__).resolve().parent
+from videomind import ROOT
 DATA = {"charades": "Charades-STA", "qv": "QVHighlights"}
 
 
@@ -95,19 +94,3 @@ def evaluate(rows, predictions):
         for t in (0.3, 0.5, 0.7):
             scores[f"R@{k}/IoU={t}"] = 100 * sum(d[f"iou{k}"] >= t for d in details) / n
     return {key: round(value, 4) for key, value in scores.items()}, details
-
-
-def dump(path, data, lines=False):
-    temp = path.with_suffix(path.suffix + ".tmp")
-    with temp.open("w", encoding="utf-8") as f:
-        if lines:
-            for item in data:
-                print(json.dumps(item, ensure_ascii=False, allow_nan=False), file=f)
-        else:
-            print(json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False), file=f)
-    temp.replace(path)
-
-
-def load_lines(path):
-    with path.open(encoding="utf-8") as f:
-        return [json.loads(line) for line in f if line.strip()]

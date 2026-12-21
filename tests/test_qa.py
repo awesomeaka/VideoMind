@@ -7,7 +7,7 @@ from unittest.mock import Mock, patch
 
 from PIL import Image
 
-import video_qa as qa
+from videomind.pipelines import qa
 
 
 class QATests(TestCase):
@@ -42,7 +42,7 @@ class QATests(TestCase):
         frame = Mock()
         frame.to_image.return_value = Image.new("RGB",(80,64))
         row = dict(start=20,end=20.04,keyframe=20)
-        with patch("video_qa.frames",return_value=iter([(20,frame,.04)])):
+        with patch("videomind.pipelines.qa.frames",return_value=iter([(20,frame,.04)])):
             sampled = qa.sample_evidence("x",row)
         self.assertEqual([t for t,_ in sampled],[20]*4)
         with TemporaryDirectory() as folder:

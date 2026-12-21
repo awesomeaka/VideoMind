@@ -6,10 +6,10 @@ from pathlib import Path
 from types import SimpleNamespace
 from time import perf_counter
 
-import caption
-import retrieve
-from eval_protocol import ROOT, dump
-from moment import frames, rank
+from videomind.pipelines import caption, retrieve
+from videomind import ROOT
+from videomind.core.storage import dump
+from videomind.core.moment import frames, rank
 
 WINDOW = 10
 FPS = 2
@@ -229,7 +229,7 @@ def run_qa(video, questions, gpu, k=6):
 
 
 def main():
-    from eval_worker import ALLOWED
+    from videomind.core.device import ALLOWED
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("video", type=Path)
     p.add_argument("questions", nargs="+")

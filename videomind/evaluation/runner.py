@@ -13,8 +13,10 @@ import sys
 from time import perf_counter, sleep
 from importlib.metadata import version
 
-from eval_protocol import DATA, ROOT, dump, evaluate, load_lines, read_split
-from eval_worker import ALLOWED, gpu_uuid
+from videomind import ROOT
+from videomind.core.storage import dump, load_lines
+from videomind.evaluation.protocol import DATA, evaluate, read_split
+from videomind.core.device import ALLOWED, gpu_uuid
 
 
 def group_inputs(rows):
@@ -45,8 +47,8 @@ def infer(run, devices):
         try:
             for i in devices:
                 log = stack.enter_context((run / f"gpu_{i}.log").open("w"))
-                workers[i] = subprocess.Popen([sys.executable, "-u", str(ROOT/"eval_worker.py"),
-                                               str(run), str(i)], stdout=log, stderr=subprocess.STDOUT)
+                workers[i] = subprocess.Popen([sys.executable, "-u", "-m", "videomind.evaluation.worker",
+                                               str(run), str(i)], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
                 print(f"physical GPU {i}, pid {workers[i].pid}, {log.name}", flush=True)
             while True:
                 status = {i: p.poll() for i, p in workers.items()}

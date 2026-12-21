@@ -120,7 +120,7 @@ def main():
     ap.add_argument("--plan",action="store_true")
     args=ap.parse_args()
     ds=args.dataset
-    root=Path(__file__).resolve().parent/"data"/ds
+    root=Path(__file__).resolve().parents[1]/"data"/ds
     ann,pack,vid=(root/k for k in ("annotations","archives","videos"))
     labels=[(MS+ds+"/repo?Revision=master&FilePath=raw/"+k,ann/Path(k).name,n,h)
             for k,n,h in LABELS[ds]]

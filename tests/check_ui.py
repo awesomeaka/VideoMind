@@ -1,4 +1,4 @@
-"""Opt-in integration check. Start the server first, then run .ui-env/bin/python check_ui.py."""
+"""Opt-in integration check. Start the server first, then run .ui-env/bin/python tests/check_ui.py."""
 from pathlib import Path
 import json
 from urllib.request import urlopen

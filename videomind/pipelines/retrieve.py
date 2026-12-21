@@ -7,14 +7,14 @@ from pathlib import Path
 import sys
 
 import av
-from moment import frames, rank
+from videomind.core.moment import frames, rank
 
-ROOT = Path(__file__).resolve().parent
+from videomind import ROOT
 MODEL = ROOT / "models/Qwen3-VL-Embedding-8B"
 
 
 def load_embedder(gpu):
-    from eval_worker import bind_gpu
+    from videomind.core.device import bind_gpu
     torch, device = bind_gpu(gpu)
     print("Retrieval GPU", device, flush=True)
     sys.path.insert(0, str(MODEL))
@@ -104,7 +104,7 @@ def run_retrieval(video, query_text, gpu, k, dest):
 
 
 def main():
-    from eval_worker import ALLOWED
+    from videomind.core.device import ALLOWED
     parser = argparse.ArgumentParser()
     parser.add_argument("video", type=Path)
     parser.add_argument("query")

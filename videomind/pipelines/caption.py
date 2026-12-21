@@ -7,9 +7,9 @@ import os
 from pathlib import Path
 from time import perf_counter
 
-from moment import frames
+from videomind.core.moment import frames
 
-ROOT = Path(__file__).resolve().parent
+from videomind import ROOT
 _CACHE_MODEL = (ROOT.parent / "model_cache/huggingface/hub/models--Qwen--Qwen3-VL-8B-Instruct"
          / "snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b")
 _LOCAL_MODEL = ROOT / "models/Qwen3-VL-8B-Instruct"
@@ -57,7 +57,7 @@ def video_inputs(sampled, start, end):
 
 class Captioner:
     def __init__(self, model_path, gpu):
-        from eval_worker import bind_gpu
+        from videomind.core.device import bind_gpu
         torch, self.device_info = bind_gpu(gpu)
         print("GPU", self.device_info, flush=True)
         from transformers import AutoProcessor, Qwen3VLForConditionalGeneration
@@ -140,7 +140,7 @@ def describe(video, engine, args):
 
 
 def main():
-    from eval_worker import ALLOWED
+    from videomind.core.device import ALLOWED
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("videos", nargs="+", type=Path)
     parser.add_argument("--gpu", type=int, choices=ALLOWED, default=4)

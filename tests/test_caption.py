@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from PIL import Image
 
-from caption import clips, timestamp, video_inputs, write_results
+from videomind.pipelines.caption import clips, timestamp, video_inputs, write_results
 
 
 class FakeFrame:
@@ -18,7 +18,7 @@ class FakeFrame:
 class TestCaptions(TestCase):
     def test_segment_boundary_and_short_tail(self):
         raw = [(t, FakeFrame(), 0.04) for t in (0, .04, .52, 9.96, 10, 10.04)]
-        with patch("caption.frames", return_value=iter(raw)):
+        with patch("videomind.pipelines.caption.frames", return_value=iter(raw)):
             first, last = list(clips("video", 10, 2))
         self.assertEqual([t for t, _ in first[2]], [0, .52, 9.96])
         self.assertEqual(first[1], last[0])
@@ -30,7 +30,7 @@ class TestCaptions(TestCase):
         self.assertFalse(inputs["do_sample_frames"])
 
     def test_empty_video(self):
-        with patch("caption.frames", return_value=iter([])), self.assertRaises(ValueError):
+        with patch("videomind.pipelines.caption.frames", return_value=iter([])), self.assertRaises(ValueError):
             list(clips("empty", 10, 2))
 
     def test_timestamp(self):

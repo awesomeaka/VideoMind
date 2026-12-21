@@ -8,7 +8,9 @@ import subprocess
 import sys
 import uuid
 
-ROOT = Path(__file__).resolve().parent
+from videomind import ROOT
+from videomind.core.device import ALLOWED
+
 UPLOADS = ROOT/"ui_files"
 JOBS = ROOT/"outputs/web"
 os.environ["CUDA_VISIBLE_DEVICES"] = ""
@@ -63,7 +65,7 @@ def execute(task, source, text, k, progress):
     env = os.environ.copy()
     env["CUDA_VISIBLE_DEVICES"] = ""
     with (job/"worker.log").open("w", encoding="utf-8") as log:
-        command = [PYTHON, "-u", str(ROOT/"web_worker.py"), "--gpu", str(GPU), "--job", job.name]
+        command = [PYTHON, "-u", "-m", "videomind.web.worker", "--gpu", str(GPU), "--job", job.name]
         proc = subprocess.run(command, cwd=ROOT, env=env, input=json.dumps(req),
                               text=True, stdout=log, stderr=subprocess.STDOUT)
     if proc.returncode != 0:
@@ -199,7 +201,7 @@ def build():
 def main():
     global GPU
     parser = argparse.ArgumentParser()
-    parser.add_argument("--gpu", type=int, choices=(4,5,6,7), default=4)
+    parser.add_argument("--gpu", type=int, choices=ALLOWED, default=4)
     parser.add_argument("--port", type=int, default=7860)
     args = parser.parse_args()
     GPU = args.gpu
@@ -211,7 +213,7 @@ def main():
         share=False, inbrowser=False, footer_links=[], enable_monitoring=False, max_file_size="2gb",
         allowed_paths=[str(p) for p in EXAMPLES.values()],
         blocked_paths=[str(ROOT/name) for name in (".git","models","cache","logs",".ui-env")],
-        theme=theme,css=(ROOT/"ui.css").read_text(encoding="utf-8"))
+        theme=theme,css=Path(__file__).with_name("ui.css").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

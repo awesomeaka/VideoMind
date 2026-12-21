@@ -7,11 +7,10 @@ import sys
 from time import perf_counter
 from types import SimpleNamespace
 
-from eval_worker import ALLOWED
-from eval_protocol import ROOT, dump
-import caption
-import retrieve
-import video_qa
+from videomind.core.device import ALLOWED
+from videomind import ROOT
+from videomind.core.storage import dump
+from videomind.pipelines import caption, retrieve, qa as video_qa
 
 
 def run(task, video, text, k, gpu, out):
